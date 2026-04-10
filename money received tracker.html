@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>M-Pesa / Money Received Tracker</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #e2e8f0;
+      --text-light: #94a3b8;
+      --primary: #22d3ee;
+      --primary-dark: #0891b2;
+      --green: #34d399;
+      --red: #f87171;
+      --border: #334155;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      color: var(--primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .total-card {
+      background: linear-gradient(135deg, #0ea5e9, #0891b2);
+      border-radius: 16px;
+      padding: 2rem;
+      text-align: center;
+      margin-bottom: 2.5rem;
+      box-shadow: 0 10px 30px rgba(14, 165, 233, 0.25);
+    }
+
+    .total-label {
+      font-size: 1.1rem;
+      color: white;
+      opacity: 0.9;
+      margin-bottom: 0.8rem;
+    }
+
+    .total-amount {
+      font-size: 3.5rem;
+      font-weight: 700;
+      color: white;
+    }
+
+    .form-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.4rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.95rem;
+      margin-bottom: 0.5rem;
+      color: var(--text-light);
+    }
+
+    input {
+      width: 100%;
+      padding: 0.9rem 1rem;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.15);
+    }
+
+    button {
+      background: var(--primary);
+      color: #0f172a;
+      border: none;
+      padding: 0.95rem 1.8rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    button:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    .list-section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.2rem;
+    }
+
+    .list-title {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .clear-btn {
+      background: var(--red);
+      color: white;
+      padding: 0.5rem 1rem;
+      font-size: 0.9rem;
+    }
+
+    .clear-btn:hover {
+      background: #ef4444;
+    }
+
+    .entry {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .entry:last-child {
+      border-bottom: none;
+    }
+
+    .entry-info {
+      flex: 1;
+    }
+
+    .entry-name {
+      font-weight: 500;
+      margin-bottom: 0.3rem;
+    }
+
+    .entry-amount {
+      color: var(--green);
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+
+    .entry-time {
+      font-size: 0.8rem;
+      color: var(--text-light);
+      margin-top: 0.3rem;
+    }
+
+    .delete-btn {
+      background: transparent;
+      border: none;
+      color: var(--red);
+      font-size: 1.2rem;
+      cursor: pointer;
+      padding: 0.5rem;
+    }
+
+    .delete-btn:hover {
+      color: #f87171;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-light);
+      padding: 3rem 1rem;
+      font-size: 1.1rem;
+    }
+
+    @media (max-width: 500px) {
+      h1 { font-size: 2rem; }
+      .total-amount { font-size: 2.8rem; }
+      .entry { flex-direction: column; align-items: flex-start; gap: 0.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>Money Received Tracker</h1>
+      <p style="color: var(--text-light); margin-top: 0.5rem;">
+        Add every person who sends you money (M-Pesa, bank, etc.)
+      </p>
+    </header>
+
+    <div class="total-card">
+      <div class="total-label">Total Received So Far</div>
+      <div class="total-amount" id="totalAmount">KES 0</div>
+    </div>
+
+    <div class="form-card">
+      <form id="moneyForm">
+        <div class="form-group">
+          <label for="senderName">Sender's Name</label>
+          <input type="text" id="senderName" placeholder="e.g. John Doe or Mum" required>
+        </div>
+
+        <div class="form-group">
+          <label for="amount">Amount (KES)</label>
+          <input type="number" id="amount" placeholder="e.g. 2500" min="1" step="1" required>
+        </div>
+
+        <button type="submit">Add Payment</button>
+      </form>
+    </div>
+
+    <div class="list-section">
+      <div class="list-header">
+        <h2 class="list-title">Recent Payments</h2>
+        <button class="clear-btn" id="clearAll" style="display:none;">Clear All</button>
+      </div>
+
+      <div id="entriesList">
+        <!-- Entries will be added here -->
+      </div>
+
+      <div id="emptyState" class="empty-state">
+        No payments added yet. Add your first one above.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ──────────────────────────────────────────────
+    // Data & DOM elements
+    // ──────────────────────────────────────────────
+    const form = document.getElementById('moneyForm');
+    const nameInput = document.getElementById('senderName');
+    const amountInput = document.getElementById('amount');
+    const entriesList = document.getElementById('entriesList');
+    const totalEl = document.getElementById('totalAmount');
+    const emptyState = document.getElementById('emptyState');
+    const clearAllBtn = document.getElementById('clearAll');
+
+    let payments = JSON.parse(localStorage.getItem('receivedPayments')) || [];
+
+    // ──────────────────────────────────────────────
+    // Functions
+    // ──────────────────────────────────────────────
+
+    function savePayments() {
+      localStorage.setItem('receivedPayments', JSON.stringify(payments));
+    }
+
+    function calculateTotal() {
+      const total = payments.reduce((sum, p) => sum + p.amount, 0);
+      totalEl.textContent = `KES ${total.toLocaleString('en-US')}`;
+    }
+
+    function renderPayments() {
+      entriesList.innerHTML = '';
+
+      if (payments.length === 0) {
+        emptyState.style.display = 'block';
+        clearAllBtn.style.display = 'none';
+        return;
+      }
+
+      emptyState.style.display = 'none';
+      clearAllBtn.style.display = 'block';
+
+      payments.forEach((payment, index) => {
+        const entry = document.createElement('div');
+        entry.className = 'entry';
+
+        entry.innerHTML = `
+          <div class="entry-info">
+            <div class="entry-name">${payment.name}</div>
+            <div class="entry-amount">+ KES ${payment.amount.toLocaleString('en-US')}</div>
+            <div class="entry-time">${new Date(payment.timestamp).toLocaleString()}</div>
+          </div>
+          <button class="delete-btn" onclick="deletePayment(${index})">×</button>
+        `;
+
+        entriesList.appendChild(entry);
+      });
+    }
+
+    function addPayment(name, amount) {
+      payments.push({
+        name,
+        amount: parseInt(amount),
+        timestamp: Date.now()
+      });
+
+      savePayments();
+      calculateTotal();
+      renderPayments();
+
+      // Clear form
+      nameInput.value = '';
+      amountInput.value = '';
+      nameInput.focus();
+    }
+
+    window.deletePayment = function(index) {
+      if (confirm('Delete this payment?')) {
+        payments.splice(index, 1);
+        savePayments();
+        calculateTotal();
+        renderPayments();
+      }
+    };
+
+    clearAllBtn.addEventListener('click', () => {
+      if (confirm('Clear ALL payments? This cannot be undone.')) {
+        payments = [];
+        savePayments();
+        calculateTotal();
+        renderPayments();
+      }
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = nameInput.value.trim();
+      const amount = amountInput.value.trim();
+
+      if (!name || !amount || isNaN(amount) || Number(amount) <= 0) {
+        alert('Please enter a valid name and positive amount');
+        return;
+      }
+
+      addPayment(name, amount);
+    });
+
+    // Load on page open
+    calculateTotal();
+    renderPayments();
+  </script>
+</body>
+</html>
